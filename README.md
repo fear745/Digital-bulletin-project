@@ -4,6 +4,7 @@
 A web-based bulletin board for pinning stray thoughts, ideas and tasks as sticky notes. Built with plain HTML, CSS and vanilla JavaScript, with LocalStorage for saving data. There is no server, framework or build step.
 
 **Live demo:** https://fear745.github.io/Digital-bulletin-project/
+**Video demo:** https://youtu.be/-FuoofM_kdE
 
 ## Who it is for
 
