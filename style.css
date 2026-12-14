@@ -1,0 +1,1018 @@
+/* =========================================
+   1. COLOUR PALETTE & GLOBAL SETTINGS
+========================================= */
+
+:root {
+    --background: #263541;
+    --slate: #354b5e;
+    --slate-light: #536b7d;
+
+    --sage: #91ad91;
+    --sage-dark: #718f78;
+    --sage-light: #b5c7aa;
+
+    --cream: #f4eee2;
+    --cream-dark: #e6ddcc;
+
+    --cork: #c69f6d;
+    --cork-dark: #80613d;
+
+    --note-yellow: #f8e69b;
+    --gold: #d6b65c;
+    --gold-glow: rgba(255, 218, 112, 0.45);
+
+    --danger: #a85e57;
+    --danger-light: #c77b70;
+
+    --shadow: rgba(20, 34, 43, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+
+    font-family: 'Courier New', Courier, monospace;
+
+    background-color: var(--background);
+    color: var(--slate);
+}
+
+h1,
+h2,
+h3 {
+    color: var(--slate);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+button:hover {
+    filter: brightness(0.96);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   2. LOGIN OVERLAY
+========================================= */
+
+.usernameInput {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(25, 39, 49, 0.75);
+    backdrop-filter: blur(5px);
+}
+
+.usernameInput[hidden] {
+    display: none;
+}
+
+.loginBox {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px;
+
+    background-color: var(--cream);
+
+    border-radius: 16px;
+    box-shadow: 0 10px 35px var(--shadow);
+
+    text-align: center;
+}
+
+.loginBox h2 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.loginBox p {
+    margin: 0 0 10px;
+    color: var(--slate-light);
+}
+
+.loginBox label {
+    text-align: left;
+    font-weight: bold;
+}
+
+.loginBox input {
+    width: 100%;
+    padding: 12px;
+
+    border: 2px solid var(--slate-light);
+    border-radius: 8px;
+
+    font-size: 16px;
+}
+
+.loginBox button {
+    padding: 12px;
+
+    background-color: var(--sage);
+    color: var(--slate);
+
+    border: none;
+    border-radius: 8px;
+
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.loginBox button:hover {
+    background-color: var(--sage-dark);
+}
+
+
+/* =========================================
+   3. BOARD TABS
+========================================= */
+
+#boardTabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 15px 25px;
+    margin-left: 75px;
+
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+
+    scrollbar-width: thin;
+}
+
+.tab {
+    flex-shrink: 0;
+
+    padding: 12px 20px;
+
+    border: none;
+    border-radius: 8px 8px 0 0;
+
+    background-color: var(--slate-light);
+    color: var(--cream);
+
+    font-weight: bold;
+}
+
+.tab.active {
+    background-color: var(--sage);
+    color: var(--slate);
+
+    border-bottom: 3px solid var(--gold);
+}
+
+.tab:hover {
+    background-color: var(--sage-dark);
+    color: white;
+}
+
+
+/* =========================================
+   4. MAIN BULLETIN BOARD
+========================================= */
+
+body {
+    background-color: #333452;
+}
+
+#bulletinBoard {
+    position: relative;
+
+    margin-left: 95px;
+    margin-right: 25px;
+    margin-bottom: 25px;
+
+    padding: 10px 30px 40px;
+
+    width: calc(100% - 120px);
+    min-width: 0;
+    min-height: 75vh;
+
+    background-color: var(--cork);
+
+    border: 12px solid var(--cork-dark);
+
+    box-shadow: 0 5px 15px var(--shadow);
+}
+
+#boardTitle {
+    margin: 10px 0 20px;
+    font-size: 28px;
+}
+
+
+/* =========================================
+   5. STICKY NOTE CONTAINER
+========================================= */
+
+#notesList {
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+    min-height: 65vh;
+
+    padding: 10px 0;
+}
+
+/* Prevent text selection while moving notes */
+#notesList.moving,
+#notesList.moving * {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+
+/* Indicate that a note is currently being dragged */
+#notesList.moving .stickyNote:active {
+    cursor: grabbing;
+}
+
+
+/* =========================================
+   6. STICKY NOTES
+========================================= */
+
+.stickyNote {
+    position: absolute;
+
+    width: 220px;
+    height: 170px;
+    max-width: 100%;
+
+    padding: 20px;
+
+    border-radius: 3px;
+
+    box-shadow: 3px 4px 8px var(--shadow);
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+
+    transform: rotate(-1deg);
+
+    cursor: grab;
+    touch-action: none;
+
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.stickyNote:hover {
+    transform: rotate(0deg) scale(1.02);
+
+    box-shadow: 4px 7px 14px var(--shadow);
+}
+
+.stickyNote:active {
+    cursor: grabbing;
+}
+
+.stickyNote h3 {
+    margin-top: 5px;
+    padding-right: 25px;
+}
+
+.stickyNote p {
+    white-space: pre-wrap;
+}
+
+.noteBody {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
+/* =========================================
+   7. FAVOURITE NOTES
+========================================= */
+
+.stickyNote.favourite {
+    box-shadow:
+        0 0 8px var(--gold-glow),
+        0 0 18px var(--gold-glow),
+        3px 4px 8px var(--shadow);
+}
+
+.stickyNote.favourite:hover {
+    box-shadow:
+        0 0 12px var(--gold-glow),
+        0 0 24px var(--gold-glow),
+        4px 7px 14px var(--shadow);
+}
+
+
+.stickyNote.favouriteGlow {
+    box-shadow:
+        0 0 8px 3px rgba(255, 218, 100, 0.65),
+        3px 4px 8px rgba(29, 59, 73, 0.25);
+}
+
+
+/* =========================================
+   8. NOTE STAR BUTTONS
+========================================= */
+
+.noteStarButton {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    width: 38px;
+    height: 38px;
+
+    padding: 5px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: 2px solid #536b57;
+    border-radius: 50%;
+
+    background-color: #78bb82;
+
+    cursor: pointer;
+    z-index: 5;
+}
+
+.noteStarButton:hover {
+    background-color: #405a46;
+    transform: scale(1.08);
+}
+
+.noteStar {
+    display: block;
+
+    width: 25px;
+    height: 25px;
+
+    object-fit: contain;
+    visibility: visible;
+    opacity: 1;
+}
+
+/* =========================================
+   9. CREATION & EDITING OVERLAYS
+========================================= */
+
+.selection {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background-color: rgba(25, 39, 49, 0.7);
+
+    overflow-y: auto;
+}
+
+.selection[hidden] {
+    display: none !important;
+}
+
+.createOptions,
+.createChoice {
+    width: 100%;
+    max-width: 450px;
+
+    padding: 25px;
+
+    background-color: var(--cream);
+
+    border-radius: 12px;
+    box-shadow: 0 5px 20px var(--shadow);
+}
+
+.createOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.createOptions h2,
+.createChoice h2 {
+    margin-top: 0;
+    color: var(--slate);
+}
+
+.createOptions label {
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+
+/* =========================================
+   10. FORM INPUTS
+========================================= */
+
+.createOptions input:not([type="checkbox"]):not([type="color"]),
+.createOptions textarea,
+.createOptions select {
+    width: 100%;
+
+    padding: 10px;
+
+    border: 2px solid var(--sage);
+    border-radius: 6px;
+
+    background-color: #fffdf8;
+    color: var(--slate);
+
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.createOptions textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.createOptions input:focus,
+.createOptions textarea:focus,
+.createOptions select:focus {
+    border-color: var(--sage-dark);
+}
+
+
+/* =========================================
+   11. COLOUR SELECTOR
+========================================= */
+
+#noteColor {
+    width: 100px;
+    height: 70px;
+
+    padding: 4px;
+
+    border: 3px solid var(--slate-light);
+    border-radius: 10px;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    transition: transform 0.2s ease;
+}
+
+#noteColor:hover {
+    transform: scale(1.06);
+}
+
+
+/* =========================================
+   12. FONT SIZE SLIDER
+========================================= */
+
+.fontSizeSelect {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    margin: 10px 0 20px;
+}
+
+#fontSize,
+#noteWidth,
+#noteHeight {
+    flex: 1;
+    cursor: pointer;
+    accent-color: var(--sage-dark);
+}
+
+#fontSizeValue,
+#noteWidthValue,
+#noteHeightValue {
+    min-width: 45px;
+    color: var(--slate);
+    font-weight: bold;
+    text-align: right;
+}
+
+
+/* =========================================
+   13. FAVOURITE SELECTOR IN NOTE MENU
+========================================= */
+
+.favSelect {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin: 20px 0;
+}
+
+.favSelect label {
+    margin: 0;
+    cursor: pointer;
+}
+
+.favSelect button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 52px;
+    height: 52px;
+    padding: 10px;
+
+    border: 2px solid #354b5e;
+    border-radius: 10px;
+
+    background-color: #426b50;
+}
+
+.favSelect button:hover {
+    background-color: #536b7d;
+    transform: scale(1.2);
+}
+
+.favStar {
+    width: 34px;
+    height: 34px;
+
+    object-fit: contain;
+
+    transition: transform 0.2s ease;
+}
+
+
+#favToggle {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #405d50;
+    border: 2px solid #30483d;
+    border-radius: 10px;
+
+    padding: 7px;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+#favToggle:hover {
+    background-color: #526f5e;
+    transform: scale(1.05);
+}
+
+#favToggle .favStar {
+    display: block;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+/* When the note is favourited */
+
+#favToggle[aria-pressed="true"] {
+    background-color: #647b54;
+    border-color: #405b43;
+}
+
+/* =========================================
+   14. CREATE MENU BUTTONS
+========================================= */
+
+.createOptions button,
+.createChoice button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px;
+
+    min-height: 50px;
+    padding: 12px 18px;
+
+    background-color: var(--sage);
+    color: var(--slate);
+
+    border: 2px solid var(--slate-light);
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.createOptions button:hover,
+.createChoice button:hover {
+    background-color: var(--sage-dark);
+    color: white;
+}
+
+.createChoice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+
+    margin: 25px 0;
+}
+
+.createChoice h2 {
+    grid-column: 1 / -1;
+}
+
+.createChoice button {
+    min-height: 110px;
+}
+
+.createChoice button span {
+    font-size: 30px;
+}
+
+
+/* =========================================
+   15. SIDEBAR / OPTIONS MENU
+========================================= */
+
+#options {
+    position: fixed;
+    left: 12px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 8px;
+
+    background-color: var(--sage);
+
+    border-radius: 0 12px 12px 0;
+
+    box-shadow: 0 3px 12px var(--shadow);
+
+    z-index: 100;
+}
+
+#options button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 50px;
+    height: 50px;
+
+    border: none;
+    border-radius: 10px;
+
+    background-color: transparent;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#options button:hover {
+    filter: brightness(1.15);
+    transform: scale(1.08);
+}
+
+#options button img {
+    width: 30px;
+    height: 30px;
+
+    object-fit: contain;
+}
+
+#options button.selected img {
+    filter: brightness(1.15);
+}
+
+#options button.selected {
+    background-color: #426b50;
+    border-radius: 10px;
+}
+
+#options button.selected:hover {
+    background-color: #365940;
+}
+
+
+/* =========================================
+   16. REMOVE / SELECTION STATES
+========================================= */
+
+/* Add this class to an element when it is
+   being selected for removal or editing. */
+
+.selected {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+}
+
+/* Optional removal-mode highlighting. */
+
+.removalMode .stickyNote:hover,
+.removalMode .tab:hover {
+    outline: 3px dashed var(--danger);
+    outline-offset: 3px;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   17. RECYCLING BIN
+========================================= */
+
+/* These styles can be used by the recycling
+   bin menu and its generated item elements. */
+
+/* =========================================
+   RECYCLING BIN
+========================================= */
+
+.recycleList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.recycleItem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    background-color: #e8e1d2;
+    border-radius: 8px;
+}
+
+.recycleItem p {
+    margin: 5px 0 0;
+    color: #59675b;
+    font-size: 13px;
+}
+
+.recycleItem button {
+    padding: 9px 12px;
+    background-color: #526f5e;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+
+.recycleItem button.permanentDelete {
+    background-color: #86554f;
+}
+
+.recycleItem button:hover {
+    filter: brightness(1.15);
+}
+
+
+/* =========================================
+   18. RESPONSIVE DESIGN: TABLETS & PHONES
+========================================= */
+
+@media (max-width: 600px) {
+
+    body {
+        padding-bottom: 85px;
+    }
+
+    /* Board tabs */
+
+    #boardTabs {
+        margin-left: 0;
+        padding: 12px 12px 5px;
+        gap: 6px;
+    }
+
+    .tab {
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+
+    /* Bulletin board */
+
+    #bulletinBoard {
+        margin-left: 0;
+        margin-right: 12px;
+        margin-bottom: 20px;
+        width: calc(100% - 12px);
+    }
+
+    #boardTitle {
+        font-size: 23px;
+    }
+
+    /* Sticky notes */
+
+    #notesList {
+        min-height: 65vh;
+    }
+
+    .stickyNote {
+        width: min(220px, calc(100vw - 50px));
+
+        padding: 12px;
+    }
+
+    .stickyNote h3 {
+        font-size: 16px;
+    }
+
+    .stickyNote p {
+        font-size: 14px;
+    }
+
+    .noteStar {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* Sidebar becomes a bottom navigation bar */
+
+    #options {
+        top: auto;
+        bottom: 0;
+        left: 0;
+
+        transform: none;
+
+        width: 100%;
+
+        flex-direction: row;
+        justify-content: space-around;
+
+        gap: 2px;
+        padding: 10px 5px;
+
+        background-color: var(--cream);
+
+        border-radius: 14px 14px 0 0;
+
+        box-shadow: 0 -3px 12px var(--shadow);
+    }
+
+    #options button {
+        width: 44px;
+        height: 44px;
+    }
+
+    #options button img {
+        width: 26px;
+        height: 26px;
+    }
+
+    /* Menus */
+
+    .createOptions,
+    .createChoice {
+        padding: 20px;
+    }
+
+    .selection {
+        padding: 15px;
+    }
+
+    .createChoice button {
+        min-height: 90px;
+    }
+
+    /* Login */
+
+    .loginBox {
+        padding: 30px 22px;
+    }
+
+    .loginBox h2 {
+        font-size: 22px;
+    }
+}
+
+
+/* =========================================
+   19. VERY SMALL SCREENS
+========================================= */
+
+@media (max-width: 360px) {
+
+    .createChoice {
+        grid-template-columns: 1fr;
+    }
+
+    .createChoice h2 {
+        grid-column: auto;
+    }
+
+    #options button {
+        width: 40px;
+        height: 40px;
+    }
+
+    #options button img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .stickyNote {
+        width: calc(100vw - 45px);
+    }
+}
+
+/* =========================================
+   20. USER BAR AND EMPTY BIN BUTTON
+========================================= */
+
+#userBar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-left: 95px;
+    padding: 0 25px 8px;
+
+    color: var(--cream);
+    font-size: 14px;
+}
+
+#userBar button {
+    padding: 6px 12px;
+
+    background-color: var(--slate-light);
+    color: var(--cream);
+
+    border: none;
+    border-radius: 6px;
+}
+
+#userBar button:hover {
+    background-color: var(--sage-dark);
+}
+
+#emptyRecycling {
+    background-color: var(--danger);
+    color: white;
+}
+
+.createOptions #emptyRecycling:hover {
+    background-color: var(--danger-light);
+}
+
+#emptyRecycling:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    #userBar {
+        margin-left: 0;
+        padding: 0 12px 8px;
+    }
+}
